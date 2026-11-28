@@ -21549,7 +21549,152 @@
 
 
 
-<!-- ==================== PHASE 20 JS START: GITHUB PUBLISHER & MASTER BOOTSTRAP ==================== -->
+
+<!-- ==================== PHASE 20 HTML START: PUBLISH PROGRESS & LAUNCH GUIDE ==================== -->
+
+  <!-- 1. LIVE PUBLISH TO GITHUB PROGRESS MODAL -->
+
+  <div id="gh-publish-modal"
+
+       class="no-print hidden fixed inset-0 z-[116] bg-ink/45 backdrop-blur-sm flex items-center justify-center p-4"
+
+       role="dialog" aria-modal="true" aria-label="Publishing to GitHub">
+
+    <div class="w-full max-w-md rounded-2xl border border-hairline bg-surface text-ink shadow-2xl p-6 space-y-4 gb-pop-enter">
+
+      <div class="flex items-start justify-between gap-3">
+
+        <div>
+
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">GITHUB SYNC</div>
+
+          <h3 id="gh-publish-heading" class="font-serif text-2xl mt-0.5">Publishing Archive…</h3>
+
+        </div>
+
+        <button id="gh-publish-close" type="button"
+
+                class="hidden w-8 h-8 rounded-full hover:bg-stoneHover flex items-center justify-center text-muted hover:text-ink"
+
+                aria-label="Close">✕</button>
+
+      </div>
+
+
+
+      <div class="w-full h-1.5 rounded-full bg-hairline overflow-hidden">
+
+        <div id="gh-publish-bar" class="h-full bg-ink transition-all duration-300" style="width: 8%;"></div>
+
+      </div>
+
+
+
+      <div id="gh-publish-log" class="max-h-44 overflow-y-auto rounded-xl border border-hairline bg-alabaster p-3 font-mono text-[10px] leading-relaxed text-muted space-y-1">
+
+      </div>
+
+
+
+      <div id="gh-publish-footer" class="hidden pt-2 flex items-center justify-between gap-3">
+
+        <a id="gh-live-link" href="#" target="_blank" rel="noopener"
+
+           class="font-mono text-[10px] uppercase tracking-[0.16em] underline underline-offset-4 text-ink hover:opacity-75">
+
+          Open Live Site ↗
+
+        </a>
+
+        <button id="gh-publish-done" type="button"
+
+                class="px-4 py-1.5 rounded-full bg-ink text-alabaster text-xs font-medium">
+
+          Done
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- 2. INTERACTIVE GITHUB PAGES LAUNCH GUIDE MODAL -->
+
+  <div id="gh-guide-modal"
+
+       class="no-print hidden fixed inset-0 z-[116] bg-ink/45 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+
+       role="dialog" aria-modal="true" aria-label="GitHub Pages Launch Guide">
+
+    <div class="w-full max-w-lg max-h-[86vh] overflow-y-auto rounded-2xl border border-hairline bg-surface text-ink shadow-2xl p-6 space-y-5 my-auto gb-pop-enter">
+
+      <div class="flex items-start justify-between gap-4">
+
+        <div>
+
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">DEPLOYMENT CHECKLIST</div>
+
+          <h3 class="font-serif text-2xl mt-0.5">Publish on GitHub Pages</h3>
+
+        </div>
+
+        <button id="gh-guide-close" type="button"
+
+                class="w-8 h-8 rounded-full hover:bg-stoneHover flex items-center justify-center text-muted hover:text-ink"
+
+                aria-label="Close">✕</button>
+
+      </div>
+
+
+
+      <ol class="space-y-3 text-xs leading-relaxed text-ink/85 list-decimal pl-4">
+
+        <li>Create a public GitHub repository (e.g., <code class="font-mono px-1 py-0.5 rounded bg-alabaster">quiet-archive</code>) and upload your assembled <code class="font-mono px-1 py-0.5 rounded bg-alabaster">index.html</code>.</li>
+
+        <li>In GitHub, open <strong>Settings → Pages</strong> and set <strong>Source</strong> to <em>Deploy from a branch</em> (<code class="font-mono">main</code> / <code class="font-mono">/ (root)</code>).</li>
+
+        <li>Create a <strong>Fine-Grained Personal Access Token</strong> (GitHub Settings → Developer settings) scoped <em>only</em> to your archive repo with <strong>Contents: Read and write</strong>.</li>
+
+        <li>Open your site with <code class="font-mono px-1 py-0.5 rounded bg-alabaster">?view=console</code> → <strong>Settings</strong>, enter your GitHub username, repo name, branch, and paste your PAT (saved only in your browser).</li>
+
+        <li>Click <strong>Publish</strong> in the Console Dock—your media uploads to <code class="font-mono">/media/</code> and commits <code class="font-mono">archive.json</code> automatically.</li>
+
+        <li><em>(Optional Live Friend Notes)</em> Deploy Phase 19's <code class="font-mono">guestbook-relay.js</code> on Cloudflare Workers (free) and paste its URL into Settings so friends can post notes, photos, and voice wishes with zero login.</li>
+
+      </ol>
+
+
+
+      <div class="pt-3 border-t border-hairline flex justify-end">
+
+        <button id="gh-guide-done" type="button"
+
+                class="px-5 py-2 rounded-full bg-ink text-alabaster text-xs font-medium">
+
+          Got it
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+<!-- ===================== PHASE 20 HTML END: PUBLISH PROGRESS & LAUNCH GUIDE ===================== -->
+
+
+
+
+
+
+
+<!-- ==================== PHASE 20 JS START: GITHUB PUBLISH & MASTER BOOTSTRAP ==================== -->
 
   <script>
 
@@ -21565,13 +21710,13 @@
 
       /* ----------------------------------------------------------------------
 
-         1. UTF-8 SAFE BASE64 ENCODER & GITHUB CONTENTS API HELPERS
+         1. UTF-8 SAFE BASE64 ENCODER & GITHUB CONTENTS API HELPER
 
          ---------------------------------------------------------------------- */
 
-      function utf8ToBase64(str) {
+      function encodeUtf8ToBase64(str) {
 
-        const bytes = new TextEncoder().encode(str);
+        const bytes = new TextEncoder().encode(String(str));
 
         let binary = '';
 
@@ -21591,53 +21736,65 @@
 
       async function ghGetFileSha(apiBase, path, branch, headers) {
 
-        const res = await fetch(`${apiBase}/${path}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, {
+        const res = await fetch(
 
-          headers,
+          `${apiBase}/${path}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`,
 
-          cache: 'no-store',
+          { headers, cache: 'no-store' }
 
-        });
+        );
 
         if (!res.ok) return undefined;
 
         const json = await res.json();
 
-        return json.sha;
+        return json && json.sha ? json.sha : undefined;
 
       }
 
 
 
-      async function ghPutRawBase64(apiBase, path, rawBase64, message, branch, headers) {
+      async function ghPutContent(apiBase, path, rawBase64, message, branch, headers) {
 
-        for (let attempt = 0; attempt < 2; attempt++) {
+        const sha = await ghGetFileSha(apiBase, path, branch, headers);
 
-          const sha = await ghGetFileSha(apiBase, path, branch, headers);
+        const res = await fetch(`${apiBase}/${path}`, {
 
-          const res = await fetch(`${apiBase}/${path}`, {
+          method: 'PUT',
 
-            method: 'PUT',
+          headers,
 
-            headers,
+          body: JSON.stringify({
 
-            body: JSON.stringify({ message, content: rawBase64, sha, branch }),
+            message,
 
-          });
+            content: rawBase64,
 
-          if (res.ok) return true;
+            sha,
 
-          if (res.status !== 409) {
+            branch,
 
-            const errTxt = await res.text().catch(() => '');
+          }),
 
-            throw new Error(`GitHub ${res.status} on ${path}: ${errTxt.slice(0, 120)}`);
+        });
 
-          }
+        if (!res.ok) {
+
+          let detail = `HTTP ${res.status}`;
+
+          try {
+
+            const errJson = await res.json();
+
+            if (errJson && errJson.message) detail = `${res.status}: ${errJson.message}`;
+
+          } catch (_) {}
+
+          throw new Error(`Failed committing ${path} (${detail})`);
 
         }
 
-        throw new Error(`SHA conflict while writing ${path}`);
+        return await res.json();
 
       }
 
@@ -21647,421 +21804,231 @@
 
          2. 1-CLICK "PUBLISH TO GITHUB" ENGINE (`QA.githubPublish`)
 
-            - Scans archive & moderated guestbook for local `idb://` blobs
+            - Uploads every local `idb://` media blob into `/media/`
 
-            - Uploads each binary cleanly into `/media/<id>.<ext>`
+            - Rewrites references cleanly to `./media/<id>.<ext>`
 
-            - Rewrites JSON references to `./media/<id>.<ext>`
+            - Commits `archive.json` (and `guestbook.json` if moderated)
 
-            - Commits `archive.json` (and `guestbook.json` when modified)
-
-            - Never touches or exports your browser-only GitHub PAT
+            - Also provides 1-click "Bake Standalone index.html" export
 
          ---------------------------------------------------------------------- */
 
-      function appendPublishLog(text, isErr = false) {
+      function appendPublishLog(line, isError = false) {
 
-        const ul = document.getElementById('gh-publish-log');
+        const box = document.getElementById('gh-publish-log');
 
-        if (!ul) return;
+        if (!box) return;
 
-        const li = document.createElement('li');
+        const div = document.createElement('div');
 
-        li.className = isErr ? 'text-red-700' : 'text-ink/80';
+        div.className = isError ? 'text-red-700' : '';
 
-        li.textContent = text;
+        div.textContent = `• ${line}`;
 
-        ul.appendChild(li);
+        box.appendChild(div);
 
-        ul.scrollTop = ul.scrollHeight;
+        box.scrollTop = box.scrollHeight;
 
       }
 
 
 
-      function setPublishProgress(pct) {
+      function setPublishProgress(pct, heading) {
 
         const bar = document.getElementById('gh-publish-bar');
 
-        if (bar) bar.style.width = `${Math.max(5, Math.min(100, pct))}%`;
+        const h = document.getElementById('gh-publish-heading');
+
+        if (bar) bar.style.width = `${Math.max(4, Math.min(100, pct))}%`;
+
+        if (h && heading) h.textContent = heading;
 
       }
 
 
 
-      QA.githubPublish = {
+      function openPublishModal() {
 
-        openGuideModal() {
+        const modal = document.getElementById('gh-publish-modal');
 
-          document.getElementById('gh-guide-modal')?.classList.remove('hidden');
+        const log = document.getElementById('gh-publish-log');
 
-        },
+        const closeBtn = document.getElementById('gh-publish-close');
 
+        const footer = document.getElementById('gh-publish-footer');
 
+        if (!modal) return;
 
-        closeGuideModal() {
+        if (log) log.innerHTML = '';
 
-          document.getElementById('gh-guide-modal')?.classList.add('hidden');
+        closeBtn?.classList.add('hidden');
 
-        },
+        footer?.classList.add('hidden');
 
+        setPublishProgress(8, 'Publishing Archive…');
 
+        modal.classList.remove('hidden');
 
-        async publish() {
+        document.body.classList.add('scroll-locked');
 
-          const gh = (QA.state.meta && QA.state.meta.github) || {};
-
-          const owner = String(gh.owner || '').trim();
-
-          const repo = String(gh.repo || '').trim();
-
-          const branch = String(gh.branch || 'main').trim() || 'main';
-
-          let pat = '';
-
-          try {
-
-            pat = String(localStorage.getItem(QA.CONST.GH_PAT_STORAGE_KEY) || '').trim();
-
-          } catch (_) {}
+      }
 
 
 
-          if (!owner || !repo || !pat) {
+      function finishPublishModal(liveUrl = '', failed = false) {
 
-            QA.util.toast('Configure GitHub Owner, Repo & PAT in Settings first.', true);
+        const closeBtn = document.getElementById('gh-publish-close');
 
-            QA.settingsUI?.open();
+        const footer = document.getElementById('gh-publish-footer');
 
-            return;
+        const link = document.getElementById('gh-live-link');
+
+        closeBtn?.classList.remove('hidden');
+
+        footer?.classList.remove('hidden');
+
+        if (link) {
+
+          if (liveUrl && !failed) {
+
+            link.href = liveUrl;
+
+            link.classList.remove('hidden');
+
+          } else {
+
+            link.classList.add('hidden');
 
           }
 
+        }
 
-
-          // Open Live Progress Modal
-
-          const modal = document.getElementById('gh-publish-modal');
-
-          const heading = document.getElementById('gh-publish-heading');
-
-          const logEl = document.getElementById('gh-publish-log');
-
-          const closeBtn = document.getElementById('gh-publish-close');
-
-          const actionsEl = document.getElementById('gh-publish-actions');
-
-          const liveLink = document.getElementById('gh-live-site-link');
+      }
 
 
 
-          if (logEl) logEl.innerHTML = '';
+      function closePublishModal() {
 
-          if (heading) heading.textContent = 'Publishing to GitHub…';
+        document.getElementById('gh-publish-modal')?.classList.add('hidden');
 
-          closeBtn?.classList.add('hidden');
+        document.body.classList.remove('scroll-locked');
 
-          actionsEl?.classList.add('hidden');
-
-          setPublishProgress(8);
-
-          modal?.classList.remove('hidden');
+      }
 
 
 
-          const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents`;
+      async function publish() {
 
-          const headers = {
+        const gh = (QA.state && QA.state.meta && QA.state.meta.github) || {};
 
-            Authorization: `Bearer ${pat}`,
+        const owner = String(gh.owner || '').trim();
 
-            Accept: 'application/vnd.github+json',
+        const repo = String(gh.repo || '').trim();
 
-            'Content-Type': 'application/json',
+        const branch = String(gh.branch || 'main').trim() || 'main';
+
+        let pat = '';
+
+        try {
+
+          pat = localStorage.getItem(QA.CONST.GH_PAT_STORAGE_KEY) || '';
+
+        } catch (_) {}
+
+
+
+        if (!owner || !repo || !pat) {
+
+          QA.util.toast('Add your GitHub repo & PAT in Settings first.', true);
+
+          QA.settingsUI?.open();
+
+          return;
+
+        }
+
+
+
+        openPublishModal();
+
+        const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents`;
+
+        const headers = {
+
+          Authorization: `Bearer ${pat}`,
+
+          Accept: 'application/vnd.github+json',
+
+          'Content-Type': 'application/json',
+
+        };
+
+
+
+        try {
+
+          // 1) Collect all un-uploaded IndexedDB media blobs referenced by QA.state
+
+          const uploadJobs = [];
+
+          const seenRefs = new Map(); // ref -> target relative path
+
+          const slideMediaFields = ['imageUrl', 'imageUrl2', 'imageUrl3', 'audioData', 'videoUrl'];
+
+
+
+          const registerRef = async (ref, folder) => {
+
+            if (!QA.vault || !QA.vault.isIdbRef(ref)) return null;
+
+            if (seenRefs.has(ref)) return seenRefs.get(ref);
+
+            const raw = await QA.vault.toRawBase64(ref);
+
+            if (!raw) return null;
+
+            const ext = QA.media ? QA.media.mimeToExt(raw.mime) : 'bin';
+
+            const repoPath = `${folder}/${raw.id}.${ext}`;
+
+            const relUrl = `./${repoPath}`;
+
+            seenRefs.set(ref, relUrl);
+
+            uploadJobs.push({ ref, repoPath, relUrl, base64: raw.base64, size: raw.size });
+
+            return relUrl;
 
           };
 
 
 
-          try {
-
-            // 1) Discover all `idb://` media references in archive (+ local guestbook)
-
-            const slideFields = ['imageUrl', 'imageUrl2', 'imageUrl3', 'audioData', 'videoUrl'];
-
-            const pendingRefs = new Set();
+          appendPublishLog('Scanning Media Vault for new photos, audio & video…');
 
 
 
-            (QA.state.years || []).forEach((yr) => {
+          for (const yr of QA.state.years || []) {
 
-              if (QA.vault.isIdbRef(yr.soundtrackUrl)) pendingRefs.add(yr.soundtrackUrl);
+            if (QA.vault.isIdbRef(yr.soundtrackUrl)) {
 
-              (yr.milestones || []).forEach((ms) => {
+              const rel = await registerRef(yr.soundtrackUrl, 'media');
 
-                (ms.slides || []).forEach((s) => {
-
-                  slideFields.forEach((k) => {
-
-                    if (QA.vault.isIdbRef(s[k])) pendingRefs.add(s[k]);
-
-                  });
-
-                });
-
-              });
-
-            });
-
-
-
-            const gbEntries = (QA.guestbook && QA.guestbook.entriesByMilestone) || {};
-
-            Object.keys(gbEntries).forEach((msId) => {
-
-              (gbEntries[msId] || []).forEach((e) => {
-
-                if (QA.vault.isIdbRef(e.photoUrl)) pendingRefs.add(e.photoUrl);
-
-                if (QA.vault.isIdbRef(e.audioUrl)) pendingRefs.add(e.audioUrl);
-
-              });
-
-            });
-
-
-
-            // 2) Upload every new IndexedDB blob cleanly into `/media/<id>.<ext>`
-
-            const refList = [...pendingRefs];
-
-            const rewrittenMap = new Map();
-
-
-
-            if (refList.length) {
-
-              appendPublishLog(`Found ${refList.length} local media file(s) to upload…`);
-
-              for (let i = 0; i < refList.length; i++) {
-
-                const ref = refList[i];
-
-                const raw = await QA.vault.toRawBase64(ref);
-
-                if (!raw || !raw.base64) continue;
-
-                const ext = QA.media.mimeToExt(raw.mime);
-
-                const repoPath = `media/${raw.id}.${ext}`;
-
-                appendPublishLog(`↑ Uploading ${repoPath} (${i + 1}/${refList.length})…`);
-
-                await ghPutRawBase64(apiBase, repoPath, raw.base64, `media: upload ${raw.id}.${ext}`, branch, headers);
-
-                rewrittenMap.set(ref, `./${repoPath}`);
-
-                setPublishProgress(15 + Math.round(((i + 1) / refList.length) * 55));
-
-              }
-
-            } else {
-
-              appendPublishLog('All media already synced — committing metadata…');
-
-              setPublishProgress(55);
+              if (rel) yr.soundtrackUrl = rel;
 
             }
 
+            for (const ms of yr.milestones || []) {
 
+              for (const s of ms.slides || []) {
 
-            // 3) Rewrite `idb://` refs to relative `./media/...` paths inside state & guestbook
+                for (const k of slideMediaFields) {
 
-            if (rewrittenMap.size) {
+                  if (QA.vault.isIdbRef(s[k])) {
 
-              (QA.state.years || []).forEach((yr) => {
+                    const rel = await registerRef(s[k], 'media');
 
-                if (rewrittenMap.has(yr.soundtrackUrl)) yr.soundtrackUrl = rewrittenMap.get(yr.soundtrackUrl);
-
-                (yr.milestones || []).forEach((ms) => {
-
-                  (ms.slides || []).forEach((s) => {
-
-                    slideFields.forEach((k) => {
-
-                      if (rewrittenMap.has(s[k])) s[k] = rewrittenMap.get(s[k]);
-
-                    });
-
-                  });
-
-                });
-
-              });
-
-              Object.keys(gbEntries).forEach((msId) => {
-
-                (gbEntries[msId] || []).forEach((e) => {
-
-                  if (rewrittenMap.has(e.photoUrl)) e.photoUrl = rewrittenMap.get(e.photoUrl);
-
-                  if (rewrittenMap.has(e.audioUrl)) e.audioUrl = rewrittenMap.get(e.audioUrl);
-
-                });
-
-              });
-
-            }
-
-
-
-            // 4) Commit `archive.json`
-
-            appendPublishLog('↑ Committing archive.json…');
-
-            const archiveClean = QA.util.deepClone(QA.state);
-
-            delete archiveClean._extractedLegacyGuestbook;
-
-            await ghPutRawBase64(
-
-              apiBase,
-
-              'archive.json',
-
-              utf8ToBase64(JSON.stringify(archiveClean, null, 2)),
-
-              `archive: update ${QA.state.meta.title || 'Quiet Archive'}`,
-
-              branch,
-
-              headers
-
-            );
-
-            setPublishProgress(82);
-
-
-
-            // 5) Commit `guestbook.json` if curator moderated notes or uploaded local entries
-
-            if (QA.runtime.hasUnpublishedGuestbook || rewrittenMap.size) {
-
-              appendPublishLog('↑ Syncing guestbook.json…');
-
-              const gbClean = QA.util.deepClone(QA.guestbook);
-
-              Object.values(gbClean.entriesByMilestone || {}).forEach((arr) => {
-
-                (arr || []).forEach((item) => delete item._pendingRemote);
-
-              });
-
-              gbClean.updatedAt = new Date().toISOString();
-
-              await ghPutRawBase64(
-
-                apiBase,
-
-                'guestbook.json',
-
-                utf8ToBase64(JSON.stringify(gbClean, null, 2)),
-
-                'guestbook: curator sync',
-
-                branch,
-
-                headers
-
-              );
-
-            }
-
-
-
-            QA.runtime.hasUnpublishedArchive = false;
-
-            QA.runtime.hasUnpublishedGuestbook = false;
-
-            QA.data.saveArchive(false);
-
-            QA.data.saveGuestbook(false);
-
-            QA.consoleUI?.updateDockIndicators();
-
-
-
-            setPublishProgress(100);
-
-            if (heading) heading.textContent = 'Published to GitHub!';
-
-            appendPublishLog('✓ Live on GitHub Pages in ~30 seconds.');
-
-
-
-            const isUserSite = repo.toLowerCase() === `${owner.toLowerCase()}.github.io`;
-
-            const liveUrl = isUserSite ? `https://${owner}.github.io/` : `https://${owner}.github.io/${repo}/`;
-
-            if (liveLink) liveLink.href = liveUrl;
-
-
-
-            closeBtn?.classList.remove('hidden');
-
-            actionsEl?.classList.remove('hidden');
-
-          } catch (err) {
-
-            if (heading) heading.textContent = 'Publish Failed';
-
-            appendPublishLog(`✕ ${err.message || 'Check token permissions & repo name.'}`, true);
-
-            closeBtn?.classList.remove('hidden');
-
-          }
-
-        },
-
-
-
-        /* --------------------------------------------------------------------
-
-           3. 1-CLICK "BAKE & EXPORT STANDALONE index.html" (Zero-JSON Snapshot)
-
-              Embeds current archive + guestbook (with compressed media inlined)
-
-              into a self-contained single `index.html` snapshot for offline
-
-              keeping or drag-and-drop GitHub upload.
-
-           -------------------------------------------------------------------- */
-
-        async exportStandaloneHtml() {
-
-          QA.util.toast('Baking standalone index.html snapshot…');
-
-          try {
-
-            const archiveClone = QA.util.deepClone(QA.state);
-
-            const gbClone = QA.util.deepClone(QA.guestbook);
-
-            const slideFields = ['imageUrl', 'imageUrl2', 'imageUrl3', 'audioData', 'videoUrl'];
-
-
-
-            for (const yr of archiveClone.years || []) {
-
-              if (QA.vault.isIdbRef(yr.soundtrackUrl)) yr.soundtrackUrl = await QA.vault.toDataUrl(yr.soundtrackUrl);
-
-              for (const ms of yr.milestones || []) {
-
-                for (const s of ms.slides || []) {
-
-                  for (const k of slideFields) {
-
-                    if (QA.vault.isIdbRef(s[k])) s[k] = await QA.vault.toDataUrl(s[k]);
+                    if (rel) s[k] = rel;
 
                   }
 
@@ -22071,77 +22038,309 @@
 
             }
 
-            for (const arr of Object.values(gbClone.entriesByMilestone || {})) {
+          }
 
-              for (const g of arr || []) {
 
-                if (QA.vault.isIdbRef(g.photoUrl)) g.photoUrl = await QA.vault.toDataUrl(g.photoUrl);
 
-                if (QA.vault.isIdbRef(g.audioUrl)) g.audioUrl = await QA.vault.toDataUrl(g.audioUrl);
+          // Also collect any local IndexedDB attachments inside guestbook if syncing guestbook
+
+          if (QA.runtime.hasUnpublishedGuestbook) {
+
+            const gbMap = (QA.guestbook && QA.guestbook.entriesByMilestone) || {};
+
+            for (const msId of Object.keys(gbMap)) {
+
+              for (const g of gbMap[msId] || []) {
+
+                if (QA.vault.isIdbRef(g.photoUrl)) {
+
+                  const rel = await registerRef(g.photoUrl, 'guestbook-media');
+
+                  if (rel) g.photoUrl = rel;
+
+                }
+
+                if (QA.vault.isIdbRef(g.audioUrl)) {
+
+                  const rel = await registerRef(g.audioUrl, 'guestbook-media');
+
+                  if (rel) g.audioUrl = rel;
+
+                }
 
               }
 
             }
 
-
-
-            // Inject pre-baked seed payload into <head> before downloading clean HTML source
-
-            const safeJson = (obj) => JSON.stringify(obj).replace(/<\/script/gi, '<\\/script');
-
-            const bakedScript = `<script id="qa-baked-snapshot">window.__QA_BAKED_ARCHIVE__=${safeJson(archiveClone)};window.__QA_BAKED_GUESTBOOK__=${safeJson(gbClone)};<\/script>`;
+          }
 
 
 
-            let docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          // 2) Upload Media Files Sequentially
 
-            docHtml = docHtml.replace(/<script id="qa-baked-snapshot">[\s\S]*?<\/script>/i, '');
+          const totalSteps = uploadJobs.length + (QA.runtime.hasUnpublishedGuestbook ? 2 : 1);
 
-            docHtml = docHtml.replace('</head>', `  ${bakedScript}\n</head>`);
+          let completed = 0;
 
 
 
-            const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+          for (let i = 0; i < uploadJobs.length; i++) {
 
-            const url = URL.createObjectURL(blob);
+            const job = uploadJobs[i];
 
-            const a = document.createElement('a');
+            appendPublishLog(`Uploading ${job.repoPath} (${QA.util.formatBytes(job.size)})…`);
 
-            a.href = url;
+            await ghPutContent(apiBase, job.repoPath, job.base64, `media: add ${job.repoPath}`, branch, headers);
 
-            a.download = 'index.html';
+            completed++;
 
-            document.body.appendChild(a);
-
-            a.click();
-
-            a.remove();
-
-            URL.revokeObjectURL(url);
-
-            QA.util.toast('Standalone index.html baked & downloaded!');
-
-          } catch (_) {
-
-            QA.util.toast('Could not bake standalone HTML.', true);
+            setPublishProgress(15 + (completed / totalSteps) * 75);
 
           }
 
+
+
+          // 3) Commit `archive.json` (Strictly strips PAT — PAT is never in QA.state!)
+
+          appendPublishLog('Committing archive.json to GitHub…');
+
+          const archiveClean = QA.util.deepClone(QA.state);
+
+          delete archiveClean._extractedLegacyGuestbook;
+
+          const archiveB64 = encodeUtf8ToBase64(JSON.stringify(archiveClean, null, 2));
+
+          await ghPutContent(apiBase, 'archive.json', archiveB64, 'archive: publish console update', branch, headers);
+
+          completed++;
+
+          setPublishProgress(15 + (completed / totalSteps) * 75);
+
+
+
+          // 4) Commit `guestbook.json` if moderated / updated locally
+
+          if (QA.runtime.hasUnpublishedGuestbook) {
+
+            appendPublishLog('Committing guestbook.json to GitHub…');
+
+            const gbClean = QA.util.deepClone(QA.guestbook);
+
+            const gbB64 = encodeUtf8ToBase64(JSON.stringify(gbClean, null, 2));
+
+            await ghPutContent(apiBase, 'guestbook.json', gbB64, 'guestbook: sync moderated entries', branch, headers);
+
+            QA.runtime.hasUnpublishedGuestbook = false;
+
+            QA.data.saveGuestbook(false);
+
+          }
+
+
+
+          QA.runtime.hasUnpublishedArchive = false;
+
+          QA.data.saveArchive(false);
+
+          QA.consoleUI?.updateDockIndicators();
+
+
+
+          const liveUrl =
+
+            repo.toLowerCase() === `${owner.toLowerCase()}.github.io`
+
+              ? `https://${owner}.github.io/`
+
+              : `https://${owner}.github.io/${repo}/`;
+
+
+
+          setPublishProgress(100, 'Published to GitHub!');
+
+          appendPublishLog('Done! GitHub Pages will refresh your live link in ~30 seconds.');
+
+          finishPublishModal(liveUrl, false);
+
+        } catch (err) {
+
+          console.error('GitHub publish error:', err);
+
+          setPublishProgress(100, 'Publish Failed');
+
+          appendPublishLog(err.message || 'Unknown GitHub API error.', true);
+
+          finishPublishModal('', true);
+
+        }
+
+      }
+
+
+
+      /* ----------------------------------------------------------------------
+
+         3. 1-CLICK "BAKE STANDALONE index.html" SNAPSHOT EXPORTER
+
+            Embeds current archive + guestbook + Vault media directly into a
+
+            self-contained single `index.html` for zero-JSON hosting or offline
+
+            keeping. Never embeds your private GitHub PAT.
+
+         ---------------------------------------------------------------------- */
+
+      async function exportStandaloneHtml() {
+
+        QA.util.toast('Baking standalone index.html…');
+
+        try {
+
+          const archiveClone = QA.util.deepClone(QA.state);
+
+          const gbClone = QA.util.deepClone(QA.guestbook);
+
+          const fields = ['imageUrl', 'imageUrl2', 'imageUrl3', 'audioData', 'videoUrl'];
+
+
+
+          for (const yr of archiveClone.years || []) {
+
+            if (QA.vault.isIdbRef(yr.soundtrackUrl)) yr.soundtrackUrl = await QA.vault.toDataUrl(yr.soundtrackUrl);
+
+            for (const ms of yr.milestones || []) {
+
+              for (const s of ms.slides || []) {
+
+                for (const k of fields) {
+
+                  if (QA.vault.isIdbRef(s[k])) s[k] = await QA.vault.toDataUrl(s[k]);
+
+                }
+
+              }
+
+            }
+
+          }
+
+          for (const msId of Object.keys(gbClone.entriesByMilestone || {})) {
+
+            for (const g of gbClone.entriesByMilestone[msId] || []) {
+
+              if (QA.vault.isIdbRef(g.photoUrl)) g.photoUrl = await QA.vault.toDataUrl(g.photoUrl);
+
+              if (QA.vault.isIdbRef(g.audioUrl)) g.audioUrl = await QA.vault.toDataUrl(g.audioUrl);
+
+            }
+
+          }
+
+
+
+          const cloneDoc = document.documentElement.cloneNode(true);
+
+          // Clean dynamic rendered content & transient modals from the baked HTML
+
+          const rootEl = cloneDoc.querySelector('#milestones-root');
+
+          if (rootEl) rootEl.innerHTML = '';
+
+          const toastEl = cloneDoc.querySelector('#qa-toast-region');
+
+          if (toastEl) toastEl.innerHTML = '';
+
+          cloneDoc.querySelector('#qa-baked-snapshot')?.remove();
+
+
+
+          const snapshotScript = document.createElement('script');
+
+          snapshotScript.id = 'qa-baked-snapshot';
+
+          snapshotScript.type = 'application/json';
+
+          snapshotScript.textContent = JSON.stringify({ archive: archiveClone, guestbook: gbClone })
+
+            .replace(/<\/script/gi, '<\\/script');
+
+
+
+          cloneDoc.querySelector('head')?.appendChild(snapshotScript);
+
+
+
+          const htmlText = `<!DOCTYPE html>\n${cloneDoc.outerHTML}`;
+
+          const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement('a');
+
+          a.href = url;
+
+          a.download = 'index.html';
+
+          document.body.appendChild(a);
+
+          a.click();
+
+          a.remove();
+
+          URL.revokeObjectURL(url);
+
+          QA.util.toast('Standalone index.html baked & downloaded!');
+
+        } catch (err) {
+
+          console.error(err);
+
+          QA.util.toast('Could not bake standalone HTML.', true);
+
+        }
+
+      }
+
+
+
+      QA.githubPublish = {
+
+        publish,
+
+        exportStandaloneHtml,
+
+        openGuideModal() {
+
+          document.getElementById('gh-guide-modal')?.classList.remove('hidden');
+
+          document.body.classList.add('scroll-locked');
+
         },
 
+        closeGuideModal() {
 
+          document.getElementById('gh-guide-modal')?.classList.add('hidden');
+
+          document.body.classList.remove('scroll-locked');
+
+        },
 
         init() {
 
-          const closePublish = () => document.getElementById('gh-publish-modal')?.classList.add('hidden');
+          document.getElementById('gh-publish-close')?.addEventListener('click', closePublishModal);
 
-          document.getElementById('gh-publish-close')?.addEventListener('click', closePublish);
-
-          document.getElementById('gh-publish-done-btn')?.addEventListener('click', closePublish);
+          document.getElementById('gh-publish-done')?.addEventListener('click', closePublishModal);
 
           document.getElementById('gh-guide-close')?.addEventListener('click', QA.githubPublish.closeGuideModal);
 
-          document.getElementById('gh-guide-ok')?.addEventListener('click', QA.githubPublish.closeGuideModal);
+          document.getElementById('gh-guide-done')?.addEventListener('click', QA.githubPublish.closeGuideModal);
+
+          document.getElementById('gh-guide-modal')?.addEventListener('click', (e) => {
+
+            if (e.target.id === 'gh-guide-modal') QA.githubPublish.closeGuideModal();
+
+          });
 
         },
 
@@ -22151,135 +22350,211 @@
 
       /* ----------------------------------------------------------------------
 
-         4. MASTER ASYNC APPLICATION BOOTSTRAP (`initApp`)
+         4. MASTER BOOTSTRAP (`QA.initApp`) — STARTS ALL 20 PHASES CLEANLY
 
-            Boots all 20 phases in strict dependency order:
+            - Loads baked snapshot (if exported via Bake Standalone HTML)
 
-            Vault -> Baked Snapshot / GitHub JSON -> Hydrate Media ->
+            - Loads GitHub Pages `archive.json` & `guestbook.json`
 
-            Init All UI Modules -> Route Hash -> Opening Curtain
+            - Opens IndexedDB Media Vault & hydrates cached media URLs
+
+            - Initializes all UI controllers & renders the full-page archive
+
+            - Includes an on-screen error banner so assembly issues NEVER leave
+
+              you staring at a mysterious blank white page
 
          ---------------------------------------------------------------------- */
 
-      async function initApp() {
+      function showBootDiagnostic(message) {
 
-        // 1) Open IndexedDB Vault
+        const root = document.getElementById('milestones-root') || document.body;
 
-        await QA.vault.openDB();
+        const box = document.createElement('div');
 
+        box.style.cssText =
 
+          'max-width:640px;margin:12vh auto;padding:24px;border:1px solid #E6E6E2;border-radius:16px;background:#FFFFFF;color:#161616;font-family:Inter,sans-serif;';
 
-        // 2) If opened from a baked standalone index.html and no local edits exist, hydrate it
+        box.innerHTML =
 
-        if (global.__QA_BAKED_ARCHIVE__ && !localStorage.getItem(QA.CONST.ARCHIVE_STORAGE_KEY)) {
+          '<div style="font-family:monospace;font-size:11px;letter-spacing:0.18em;color:#6E6E6A;text-transform:uppercase;">ARCHIVE STARTUP CHECK</div>' +
 
-          QA.state = QA.data.migrateArchive(global.__QA_BAKED_ARCHIVE__);
+          '<h2 style="font-family:Georgia,serif;font-size:24px;margin:8px 0;">Assembly Notice</h2>' +
 
-          delete QA.state._extractedLegacyGuestbook;
+          `<p style="font-size:13px;line-height:1.6;color:#444;">${QA.util ? QA.util.esc(message) : String(message)}</p>`;
 
-        }
-
-        if (global.__QA_BAKED_GUESTBOOK__ && !localStorage.getItem(QA.CONST.GUESTBOOK_STORAGE_KEY)) {
-
-          QA.guestbook = QA.data.migrateGuestbook(global.__QA_BAKED_GUESTBOOK__);
-
-        }
-
-
-
-        // 3) Determine Visitor vs Console View from URL (`?view=console`)
-
-        QA.consoleUI?.initViewFromUrl();
-
-
-
-        // 4) On GitHub Pages, fetch live `./archive.json` & `./guestbook.json`
-
-        await QA.data.hydrateFromStaticFiles();
-
-
-
-        // 5) Migrate any large base64 strings into IndexedDB & warm `blob:` URLs
-
-        await QA.vault.migrateBase64ToVault(QA.state, QA.guestbook);
-
-        await QA.vault.warmCache(QA.state, QA.guestbook);
-
-
-
-        // 6) Initialize every phase module safely
-
-        QA.pins?.init();
-
-        QA.curtain?.init();
-
-        QA.yearNav?.init();
-
-        QA.milestones?.init();
-
-        QA.essay?.init();
-
-        QA.soundtrack?.init();
-
-        QA.lightbox?.init();
-
-        QA.presentation?.init();
-
-        QA.shortcuts?.init();
-
-        QA.mobileBar?.init();
-
-        QA.guestbookUI?.init();
-
-        QA.consoleUI?.init();
-
-        QA.settingsUI?.init();
-
-        QA.studio?.init();
-
-        QA.dnd?.init();
-
-        QA.reorder?.init();
-
-        QA.drafts?.init();
-
-        QA.indexSheet?.init();
-
-        QA.search?.init();
-
-        QA.printBook?.init();
-
-        QA.guestbookSync?.init();
-
-        QA.githubPublish?.init();
-
-        QA.keys?.init();
-
-        QA.router?.init();
-
-
-
-        // 7) Render Archive (Respecting Zero-404 Deep-Link Hash Permalinks)
-
-        if (!QA.router?.applyRoute()) {
-
-          QA.render?.all();
-
-        }
-
-
-
-        // 8) Optional Opening Threshold Curtain on Fresh Visitor Load
-
-        QA.curtain?.open(false);
+        root.appendChild(box);
 
       }
 
 
 
+      async function initApp() {
+
+        try {
+
+          if (!QA.data || !QA.render) {
+
+            showBootDiagnostic(
+
+              'Core modules (Phase 02 or Phase 06) were not detected. Double-check that Phases 01–20 are pasted cleanly inside index.html without plain-text divider headers inside <script> tags.'
+
+            );
+
+            return;
+
+          }
+
+
+
+          // 1) Check if this HTML was created via "Bake Standalone HTML"
+
+          const bakedEl = document.getElementById('qa-baked-snapshot');
+
+          if (bakedEl && bakedEl.textContent) {
+
+            try {
+
+              const baked = JSON.parse(bakedEl.textContent);
+
+              if (baked.archive && Array.isArray(baked.archive.years)) {
+
+                QA.state = QA.data.migrateArchive(baked.archive);
+
+                delete QA.state._extractedLegacyGuestbook;
+
+              }
+
+              if (baked.guestbook && baked.guestbook.entriesByMilestone) {
+
+                QA.guestbook = QA.data.migrateGuestbook(baked.guestbook);
+
+              }
+
+            } catch (_) {}
+
+          }
+
+
+
+          // 2) Detect initial view mode from URL (?view=console vs Visitor View)
+
+          const params = new URLSearchParams(window.location.search);
+
+          QA.runtime.view = params.get('view') === 'console' ? 'console' : 'visitor';
+
+
+
+          // 3) Pull static `archive.json` & `guestbook.json` if hosted on GitHub Pages
+
+          await QA.data.hydrateFromStaticFiles();
+
+
+
+          // 4) Open IndexedDB Media Vault, migrate legacy base64, and warm Blob URL cache
+
+          if (QA.vault) {
+
+            await QA.vault.openDB();
+
+            await QA.vault.migrateBase64ToVault(QA.state, QA.guestbook);
+
+            await QA.vault.warmCache(QA.state, QA.guestbook);
+
+          }
+
+
+
+          // 5) Initialize All Modular Controllers (Phases 02–20)
+
+          QA.pins?.init?.();
+
+          QA.curtain?.init?.();
+
+          QA.yearNav?.init?.();
+
+          QA.milestones?.init?.();
+
+          QA.essay?.init?.();
+
+          QA.soundtrack?.init?.();
+
+          QA.lightbox?.init?.();
+
+          QA.presentation?.init?.();
+
+          QA.shortcuts?.init?.();
+
+          QA.keys?.init?.();
+
+          QA.mobileBar?.init?.();
+
+          QA.guestbookUI?.init?.();
+
+          QA.consoleUI?.init?.();
+
+          QA.settingsUI?.init?.();
+
+          QA.studio?.init?.();
+
+          QA.dnd?.init?.();
+
+          QA.reorder?.init?.();
+
+          QA.drafts?.init?.();
+
+          QA.indexSheet?.init?.();
+
+          QA.search?.init?.();
+
+          QA.printBook?.init?.();
+
+          QA.guestbookSync?.init?.();
+
+          QA.githubPublish?.init?.();
+
+          QA.router?.init?.();
+
+
+
+          // 6) Apply Dual-Mode View (with optional PIN prompt) & Render First View
+
+          QA.consoleUI?.initViewFromUrl?.();
+
+          if (!QA.router || !QA.router.applyRoute()) {
+
+            QA.render.all();
+
+          }
+
+
+
+          // 7) Optional First-Visit Opening Curtain & Dock Status Sync
+
+          QA.curtain?.open?.(false);
+
+          QA.consoleUI?.updateDockIndicators?.();
+
+        } catch (err) {
+
+          console.error('Quiet Archive boot error:', err);
+
+          showBootDiagnostic(`Startup error: ${err && err.message ? err.message : err}`);
+
+        }
+
+      }
+
+
+
+      QA.initApp = initApp;
+
+
+
       if (document.readyState === 'loading') {
 
-        document.addEventListener('DOMContentLoaded', initApp);
+        document.addEventListener('DOMContentLoaded', initApp, { once: true });
 
       } else {
 
@@ -22295,7 +22570,8 @@
 
 </html>
 
-<!-- ===================== PHASE 20 JS END: GITHUB PUBLISHER & MASTER BOOTSTRAP ===================== -->
+<!-- ===================== PHASE 20 JS END: GITHUB PUBLISH & MASTER BOOTSTRAP ===================== -->
+
 
 
 
