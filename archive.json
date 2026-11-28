@@ -2,9 +2,9 @@
   "schemaVersion": 3,
   "meta": {
     "title": "A Quiet Archive",
-    "owner": "Elena Vance",
+    "owner": "",
     "consolePin": "6710",
-    "openingCurtain": true,
+    "openingCurtain": false,
     "curtainSubtitle": "2023 — 2026 · Personal Milestone Monograph",
     "ogDescription": "A quiet personal monograph of years, voices, photographs, and notes.",
     "ogImage": "./media/cover.jpg",
