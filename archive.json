@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 3,
+  "meta": {
+    "title": "A Quiet Archive",
+    "owner": "Elena Vance",
+    "consolePin": "6710",
+    "openingCurtain": true,
+    "curtainSubtitle": "2023 — 2026 · Personal Milestone Monograph",
+    "ogDescription": "A quiet personal monograph of years, voices, photographs, and notes.",
+    "ogImage": "./media/cover.jpg",
+    "github": {
+      "owner": "mid-heaven",
+      "repo": "milestones",
+      "branch": "main",
+      "guestbookRelayUrl": ""
+    }
+  },
+  "activeYear": 2026,
+  "years": [
+    {
+      "year": 2023,
+      "subtitle": "Closing the courtyard & twenty-two by the tide",
+      "soundtrackUrl": "",
+      "soundtrackTitle": "",
+      "milestones": []
+    },
+    {
+      "year": 2024,
+      "subtitle": "First solo autumn abroad & finding pace",
+      "soundtrackUrl": "",
+      "soundtrackTitle": "",
+      "milestones": []
+    },
+    {
+      "year": 2025,
+      "subtitle": "Salt air, quiet studios & twenty-four",
+      "soundtrackUrl": "",
+      "soundtrackTitle": "",
+      "milestones": []
+    },
+    {
+      "year": 2026,
+      "subtitle": "A sunlit studio & turning twenty-five",
+      "soundtrackUrl": "",
+      "soundtrackTitle": "",
+      "milestones": []
+    }
+  ]
+}
