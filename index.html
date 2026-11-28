@@ -2,6 +2,7 @@
 
 <!-- ==================== PHASE 01 START: HEAD & DESIGN SYSTEM ==================== -->
 
+
 <!DOCTYPE html>
 
 <html lang="en">
@@ -368,6 +369,44 @@
 
        ------------------------------------------------------------------------ */
 
+    /* Explicit solid/frosted surfaces so floating controls never turn transparent */
+
+    #gb-floating-pill {
+
+      background-color: rgba(255, 255, 255, 0.94);
+
+      color: #161616;
+
+      border-color: #E6E6E2;
+
+    }
+
+    #gb-popup-card {
+
+      background-color: rgba(255, 255, 255, 0.97);
+
+    }
+
+    #index-open-btn {
+
+      background-color: rgba(255, 255, 255, 0.88);
+
+    }
+
+    #console-dock {
+
+      background-color: rgba(22, 22, 22, 0.94);
+
+    }
+
+    #slide-studio-drawer {
+
+      background-color: rgba(255, 255, 255, 0.97);
+
+    }
+
+
+
     body[data-stage-dark="true"] #floating-year-nav { color: #F7F6F2; }
 
     body[data-stage-dark="true"] #floating-year-nav button { color: #F7F6F2; }
@@ -386,9 +425,9 @@
 
       color: #F7F6F2;
 
-      border-color: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.24);
 
-      background-color: rgba(16, 16, 15, 0.52);
+      background-color: rgba(16, 16, 15, 0.62);
 
     }
 
@@ -401,6 +440,76 @@
       background-color: rgba(255, 255, 255, 0.16);
 
     }
+
+
+
+    /* Guestbook Pill & Mobile Bar stay crisp and unmistakable over dark/bleed slides */
+
+    body[data-stage-dark="true"] #gb-floating-pill {
+
+      background-color: rgba(22, 22, 21, 0.82);
+
+      color: #F7F6F2;
+
+      border-color: rgba(255, 255, 255, 0.28);
+
+      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.65);
+
+    }
+
+    body[data-stage-dark="true"] #gb-floating-pill:hover {
+
+      background-color: rgba(32, 32, 30, 0.94);
+
+      border-color: rgba(255, 255, 255, 0.48);
+
+    }
+
+    body[data-stage-dark="true"] #gb-floating-pill #gb-pill-count,
+
+    body[data-stage-dark="true"] #gb-floating-pill span {
+
+      color: inherit;
+
+    }
+
+    body[data-stage-dark="true"] #gb-floating-pill .bg-hairline {
+
+      background-color: rgba(255, 255, 255, 0.25);
+
+    }
+
+
+
+    body[data-stage-dark="true"] #mobile-bottom-bar {
+
+      background-color: rgba(18, 18, 17, 0.9);
+
+      color: #F7F6F2;
+
+      border-color: rgba(255, 255, 255, 0.16);
+
+    }
+
+    body[data-stage-dark="true"] #mobile-left-btn {
+
+      background-color: rgba(255, 255, 255, 0.08);
+
+      border-color: rgba(255, 255, 255, 0.2);
+
+      color: #F7F6F2;
+
+    }
+
+    body[data-stage-dark="true"] #mobile-gb-btn {
+
+      background-color: #F7F6F2;
+
+      color: #161616;
+
+    }
+
+
 
     body[data-stage-dark="true"] #vertical-index-rail .rail-item {
 
@@ -422,11 +531,11 @@
 
     body[data-stage-dark="true"] #visitor-console-trigger {
 
-      color: rgba(247, 246, 242, 0.72);
+      color: rgba(247, 246, 242, 0.78);
 
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.24);
 
-      background-color: rgba(18, 18, 17, 0.55);
+      background-color: rgba(18, 18, 17, 0.62);
 
     }
 
@@ -991,6 +1100,12 @@
   </style>
 
 </head>
+
+<!-- ===================== PHASE 01 END: HEAD & DESIGN SYSTEM ===================== -->
+
+
+
+
 
 <!-- ===================== PHASE 01 END: HEAD & DESIGN SYSTEM ===================== -->
 
